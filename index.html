@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AfrikCap · Land financing application (demo)</title>
+<meta name="description" content="Demo of the AfrikCap land financing application form for TerraGo. All data is placeholder.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--green:#0E5A42;--deep:#0B3B2C;--lime:#C8E26B;--cream:#F7F5EE;--ink:#13241C;--muted:#4A5C53;--line:#DCE2DA;--field:#B9C4BB;--err:#B42318}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--cream);display:flex;flex-direction:column;min-height:100vh}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 32px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;background:#126A54;color:#fff;display:flex;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif;font-weight:400;font-size:22px;box-shadow:0 2px 6px rgba(18,106,84,.25)}
+.brand b{font-family:Arial,Helvetica,sans-serif;font-weight:400;font-size:22px;letter-spacing:-.01em;color:#126A54}.brand span{color:var(--muted);font-size:14px;padding-left:14px;margin-left:6px;border-left:1px solid var(--line)}
+.top-r{display:flex;gap:10px;align-items:center}
+.seg{display:flex;border:1.5px solid var(--green);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--green);font:inherit;font-size:13px;font-weight:600;padding:0 14px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff}
+.shell{flex:1;display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:28px;max-width:1440px;width:100%;margin:0 auto;padding:28px 32px;align-items:start}
+@media (max-width:1180px){.shell{grid-template-columns:230px minmax(0,1fr)}#sum{display:none}}
+@media (max-width:820px){.shell{grid-template-columns:minmax(0,1fr)}#steps{display:none}}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.08em;color:#3E5248;text-transform:uppercase}
+#steps{position:sticky;top:28px;display:flex;flex-direction:column;gap:2px}
+.st{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;border:0;background:none;font:inherit;font-size:14px;color:var(--muted);text-align:left;cursor:default;width:100%}
+.st i{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--field);display:flex;align-items:center;justify-content:center;font-style:normal;font-family:'JetBrains Mono',monospace;font-size:11px;flex:none;background:#fff}
+.st.done{color:var(--ink);cursor:pointer}.st.done:hover{background:#EDF1E8}
+.st.done i{background:var(--green);border-color:var(--green);color:#fff}
+.st.cur{background:#fff;color:var(--deep);font-weight:700;box-shadow:0 1px 0 var(--line)}
+.st.cur i{border-color:var(--green);color:var(--green)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;min-height:calc(100vh - 140px)}
+#prog{padding:22px 36px 0}
+.bar{height:6px;border-radius:3px;background:#E3E8E1;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:6px;background:var(--green);border-radius:3px;transition:width .25s}
+main{flex:1;padding:20px 36px 32px}
+.scr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;max-width:820px}
+.scr>*,.card>*{grid-column:1/-1}
+.scr>label.fld,.card>label.fld{grid-column:auto}
+.scr>.ghost,.card>.ghost{justify-self:start}
+h1{margin:4px 0 0;font-size:32px;line-height:1.15;font-weight:700;letter-spacing:-.02em;color:var(--deep)}
+.sub{margin:0;font-size:15px;line-height:1.55;color:var(--muted);max-width:640px}
+.fld{display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:14px;font-weight:600}
+.opt{font-weight:500;color:#56665D}
+.help{font-size:12.5px;line-height:1.45;color:var(--muted);margin:0}
+.in{width:100%;padding:11px 14px;border:1.5px solid var(--field);border-radius:10px;font:inherit;font-size:15px;background:#fff;color:var(--ink);min-height:46px}
+.in:focus,button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 16px;min-height:42px;border-radius:999px;border:1.5px solid var(--field);background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.chip:hover{border-color:var(--green)}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.track{text-align:left;padding:20px;border-radius:14px;border:2px solid #D3DBD3;background:#fff;display:flex;flex-direction:column;gap:8px;cursor:pointer;font:inherit;color:var(--ink);width:100%}
+.track:hover{border-color:#8FA396}
+.track[aria-pressed=true]{border-color:var(--green);background:#F1F7EA}
+.track b{font-size:17px}.track span{font-size:14px;color:var(--muted);line-height:1.5}
+.card{background:#FBFCF9;border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.ups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.up{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border:1.5px dashed #8FA396;border-radius:12px;background:#fff;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;min-height:56px;width:100%;text-align:left}
+.up:hover{border-color:var(--green)}
+.up em{font-style:normal;font-weight:700;color:var(--green);white-space:nowrap}
+.warn{background:#FFF4E5;border:1px solid #F2C98A;color:#6E3A00;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.45}
+.note{background:#EAF2E4;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.45;color:#23412F}
+.ghost{background:none;border:1.5px solid var(--green);color:var(--green);border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:40px}
+.link-red{background:none;border:0;color:var(--err);font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:36px}
+.ck{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5}
+.ck input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--green);flex:none}
+.sigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.sig{height:100px;border:1.5px dashed #8FA396;border-radius:12px;background:#fff;font:inherit;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer;width:100%}
+.sig[aria-pressed=true]{color:var(--green)}
+.rv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #E3E8E1;font-size:14px}
+.row span:first-child{color:var(--muted)}.row span:last-child{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}
+.steps div{display:flex;gap:12px;font-size:14.5px;line-height:1.5}
+.done-ic{width:64px;height:64px;border-radius:50%;background:var(--lime);display:flex;align-items:center;justify-content:center}
+footer{padding:16px 36px;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;position:sticky;bottom:0;background:#fff;border-radius:0 0 18px 18px}
+.err{color:var(--err);font-size:13.5px;line-height:1.4;flex:1}
+.navb{display:flex;gap:10px;margin-left:auto}
+.btn{min-height:48px;border-radius:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0 22px}
+.btn.back{border:1.5px solid var(--green);background:#fff;color:var(--green)}
+.btn.next{border:0;background:var(--green);color:#fff;min-width:200px}
+.btn.next:hover{background:var(--deep)}
+#sum{position:sticky;top:28px;display:flex;flex-direction:column;gap:14px}
+.sbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:4px}
+.sbox .row{font-size:13px;padding:8px 0}
+.sbox .row:last-child{border-bottom:0}
+.big{font-size:22px;font-weight:700;color:var(--deep);margin:4px 0 2px}
+.foot{font-size:12px;color:var(--muted);text-align:center;padding:0 32px 20px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><div class="logo" aria-hidden="true">A</div><b>AfrikCap</b><span>Land financing application</span></div>
+  <div class="top-r">
+    <div class="seg" role="group" aria-label="Who is filling the form">
+      <button type="button" data-act="mode" data-v="Online">Online</button>
+      <button type="button" data-act="mode" data-v="Agent">Agent</button>
+    </div>
+    <button type="button" class="ghost" data-act="demo">Demo data</button>
+  </div>
+</div>
+<div class="shell">
+  <nav id="steps" aria-label="Application steps"></nav>
+  <div class="panel">
+    <div id="prog"></div>
+    <main id="body" aria-live="polite"></main>
+    <footer id="nav"></footer>
+  </div>
+  <aside id="sum" aria-label="Application summary"></aside>
+</div>
+<div class="foot">Demo for TerraGo · placeholder data only · nothing is submitted · AfrikCap is not a lender and does not sell land.</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Free navigation for demos: every step is clickable and Continue never blocks.
+  // Set to false to switch the required-field checks back on.
+  var FREE = true;
+
+  // ---------- Data ----------
+  var KEYS = 'loanType track fullName phone email dob gender marital deps district nin mmNumber mmNetwork mmOwn subcounty village incSource employer jobTitle salary bizType bizIncome bizName ursb bizYears sector turnover mmInflow hasLoans lenderType loanRepay visitDate visitTime planTenure planFreq landDistrict landSub landVillage askPrice deposit plotSize sellerName sellerPhone qTitle qTenants qWetland qDispute b2oTenure b2oFreq b2oVisit purpose timing heard'.split(' ');
+  var MONEY = ['salary', 'bizIncome', 'turnover', 'mmInflow', 'loanRepay', 'askPrice', 'deposit'];
+  var NAMES = ['Loan and land', 'About you', 'National ID', 'Mobile money', 'Location', 'Income', 'Your land', 'Your plans', 'Consents', 'Review'];
+  // Demo inventory. In the real build this comes from the plots and prices TerraGo sets in the partner portal.
+  var INV = {
+    Luwero: { Zirobwe: [
+      { id: 'U07', l: 'Uhuru Estate · Plot 07', p: 14219000 },
+      { id: 'U14', l: 'Uhuru Estate · Plot 14', p: 14219000 },
+      { id: 'U22', l: 'Uhuru Estate · Plot 22', p: 14219000 } ] },
+    Mukono: { Ntenjeru: [
+      { id: 'M03', l: 'Milima Estate · Plot 03', p: 16435356 },
+      { id: 'M11', l: 'Milima Estate · Plot 11', p: 16435356 } ] }
+  };
+  var YN = ['Yes', 'No', "Don't know"], FREQ = ['Daily', 'Weekly', 'Monthly', 'Quarterly'];
+  var CH = {
+    loanType: ['Individual', 'Business'], gender: ['Female', 'Male'], marital: ['Single', 'Married', 'Divorced', 'Widowed'],
+    mmNetwork: ['MTN', 'Airtel'], mmOwn: ['Yes', 'No'], incSource: ['Salary', 'Own business', 'Both', 'Other'],
+    hasLoans: ['No', 'Yes'], lenderType: ['Bank', 'Microfinance or SACCO', 'Mobile loan app', 'Other'],
+    planTenure: ['12 months', '24 months'], planFreq: FREQ, qTitle: YN, qTenants: YN, qWetland: YN, qDispute: YN,
+    b2oTenure: ['12 months', '24 months', '36 months', '48 months'], b2oFreq: FREQ,
+    purpose: ['Home', 'Farming', 'Investment', 'Business premises'],
+    timing: ['Within 1 month', '1–3 months', '3–6 months', 'Later'],
+    heard: ['WhatsApp', 'Facebook or Instagram', 'Friend or family', 'Field agent', 'Other']
+  };
+
+  // ---------- State ----------
+  var S;
+  function blank() {
+    var f = {}; KEYS.forEach(function (k) { f[k] = ''; });
+    return { step: 0, err: '', f: f, plots: [{ county: '', sub: '', plot: '' }],
+      up: { front: false, back: false, slip: false, lic: false, bizlic: false, stmt: false },
+      gps: '', nira: '', c: { c1: false, c2: false, c3: false, c4: false, tg: false, mk: false }, sig: false, wit: false, max: 0, seen: { 0: true },
+      mode: /mode=agent/i.test(location.search) ? 'Agent' : 'Online' };
+  }
+  S = blank();
+
+  // ---------- Helpers ----------
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+  function num(k) { return Number(String(S.f[k] || '').replace(/,/g, '')) || 0; }
+  function age(d) { if (!d) return null; var b = new Date(d), n = new Date(), a = n.getFullYear() - b.getFullYear(), m = n.getMonth() - b.getMonth(); if (m < 0 || (m === 0 && n.getDate() < b.getDate())) a--; return a; }
+  function dmy(d) { if (!d) return ''; var p = d.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function agent() { return S.mode === 'Agent'; }
+  function isBiz() { return S.f.loanType === 'Business'; }
+
+  function chips(k) {
+    return '<div class="chips">' + CH[k].map(function (l) {
+      return '<button type="button" class="chip" data-act="chip" data-k="' + k + '" data-v="' + esc(l) + '" aria-pressed="' + (S.f[k] === l) + '">' + esc(l) + '</button>';
+    }).join('') + '</div>';
+  }
+  function chipFld(label, k, opt) { return '<div class="fld"><span class="lbl">' + label + (opt ? ' <span class="opt">(optional)</span>' : '') + '</span>' + chips(k) + '</div>'; }
+  function inp(label, k, o) {
+    o = o || {};
+    var type = o.type || 'text';
+    var extra = (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + (MONEY.indexOf(k) >= 0 ? ' inputmode="numeric"' : '') + (o.attrs || '');
+    return '<label class="fld"><span class="lbl">' + label + (o.opt ? ' <span class="opt">(optional)</span>' : '') + '</span>' +
+      '<input class="in" type="' + type + '" data-k="' + k + '" value="' + esc(S.f[k]) + '"' + extra + '>' +
+      (o.help ? '<span class="help"' + (o.helpId ? ' id="' + o.helpId + '"' : '') + '>' + o.help + '</span>' : '') + '</label>';
+  }
+  function upload(k, label, opt) {
+    return '<button type="button" class="up" data-act="up" data-k="' + k + '"><span>' + label + (opt ? ' <span class="opt">(optional)</span>' : '') + '</span><em>' + (S.up[k] ? 'Added ✓' : 'Add photo') + '</em></button>';
+  }
+  function ck(k, text) {
+    return '<label class="ck"><input type="checkbox" data-act="ck" data-k="' + k + '"' + (S.c[k] ? ' checked' : '') + '><span>' + text + '</span></label>';
+  }
+
+  // ---------- Screens ----------
+  function ageText() {
+    var a = age(S.f.dob);
+    return a === null ? 'We work out your age from this.' : (a < 18 ? 'Age ' + a + '. You must be 18 or older to apply.' : 'Age ' + a);
+  }
+  function b2oMoney() {
+    var price = num('askPrice'), dep = num('deposit'), h = '';
+    if (price > 0 && dep < price * 0.2) h += '<div class="warn">TerraGo needs a deposit of at least 20% of the price (UGX ' + fmt(Math.ceil(price * 0.2)) + '). You can still apply.</div>';
+    if (price > 0) h += '<div class="note">Amount to finance: <b>UGX ' + fmt(Math.max(price - dep, 0)) + '</b>. Valuation fee (2.5%): about UGX ' + fmt(Math.round(price * 0.025)) + '.</div>';
+    return h;
+  }
+  function risky() { var f = S.f; return f.qTitle === 'No' || f.qTitle === "Don't know" || f.qTenants === 'Yes' || f.qWetland === 'Yes' || f.qDispute === 'Yes'; }
+
+  function screen0() {
+    var T = [
+      { id: 'estate', t: 'A plot in a TerraGo estate', b: 'Choose a surveyed plot. No deposit. Pay daily, weekly, monthly or quarterly over 12 or 24 months.' },
+      { id: 'b2o', t: 'Land I have found myself (Buy-to-Own)', b: 'TerraGo checks the land and buys it for you. Pay at least 20% deposit, then the rest over 12 to 48 months.' }
+    ];
+    return '<div class="scr"><h1>Finance your land</h1><p class="sub">Answer a few questions. We check your details and pass your application to TerraGo Real Estate, who will arrange a site visit with you.</p>' +
+      chipFld('Who is the loan for?', 'loanType') +
+      '<div class="fld"><span class="lbl">Product</span><div class="chips"><span class="chip" aria-pressed="true" style="display:inline-flex;align-items:center;background:var(--green);border-color:var(--green);color:#fff">Land financing</span></div><span class="help">Other products are hidden in this demo.</span></div>' +
+      '<div class="fld"><span class="lbl">Which land do you want?</span><div class="tracks">' + T.map(function (x) {
+        return '<button type="button" class="track" data-act="track" data-v="' + x.id + '" aria-pressed="' + (S.f.track === x.id) + '"><b>' + x.t + '</b><span>' + x.b + '</span></button>';
+      }).join('') + '</div></div></div>';
+  }
+  function screen1() {
+    return '<div class="scr"><h1>About you</h1>' +
+      (agent() ? '<div class="note">You are filling this form on behalf of the borrower.</div>' : '') +
+      inp('Full legal name', 'fullName', { ph: 'As on your National ID', help: 'Type it exactly as it appears on your National ID.' }) +
+      inp('Mobile number', 'phone', { type: 'tel', ph: '07XX XXX XXX' }) +
+      inp('Email address', 'email', { type: 'email', ph: 'you@example.com' }) +
+      inp('Date of birth', 'dob', { type: 'date', help: ageText(), helpId: 'd-age' }) +
+      chipFld('Gender', 'gender') + chipFld('Marital status', 'marital') +
+      inp('Number of dependants', 'deps', { type: 'number', ph: '0', attrs: ' min="0" inputmode="numeric"' }) +
+      inp('District you live in', 'district', { ph: 'e.g. Wakiso' }) + '</div>';
+  }
+  function screen2() {
+    return '<div class="scr"><h1>Your National ID</h1><p class="sub">Take clear photos in good light. Blurry photos will ask you to retake.</p>' +
+      '<div class="ups">' + upload('front', 'Front of National ID') + upload('back', 'Back of National ID') + '</div>' +
+      inp('NIN', 'nin', { ph: '14 characters, starts with CM or CF', attrs: ' maxlength="14" autocapitalize="characters" style="font-family:\'JetBrains Mono\',monospace;letter-spacing:.06em"' }) +
+      '<button type="button" class="ghost" data-act="nira">Check NIN with NIRA</button>' +
+      (S.nira ? '<div class="note">NIRA check: <b>' + esc(S.nira) + '</b>. A pending check will not stop your application.</div>' : '') + '</div>';
+  }
+  function screen3() {
+    return '<div class="scr"><h1>Mobile money</h1><p class="sub">TerraGo instalments are paid by mobile money, so we confirm the number is yours.</p>' +
+      inp('Mobile money number', 'mmNumber', { type: 'tel', ph: '07XX XXX XXX', help: 'We filled in your mobile number. Change it if you use a different one.' }) +
+      chipFld('Network', 'mmNetwork') + chipFld('Is this number registered in your own name?', 'mmOwn') +
+      '<div class="note">Verification status: <b>Pending</b> until we confirm the number matches your ID.</div></div>';
+  }
+  function screen4() {
+    return '<div class="scr"><h1>Where you live</h1><p class="sub">Your location helps our team and TerraGo reach you for calls and site visits.</p>' +
+      '<button type="button" class="up" data-act="gps"><span>Share my current location</span><em>' + (S.gps ? 'Captured ✓' : 'Allow') + '</em></button>' +
+      (S.gps ? '<div class="note">Location captured: ' + esc(S.gps) + '</div>' : '') +
+      inp('Sub-county', 'subcounty', { ph: 'e.g. Nansana' }) + inp('Village or area', 'village', { ph: 'e.g. Nabweru' }) + '</div>';
+  }
+  function screen5() {
+    var f = S.f, h = '<div class="scr"><h1>Your income</h1>';
+    if (isBiz()) {
+      h += '<div class="card"><span class="mono">Your business</span>' + inp('Business name', 'bizName') + inp('URSB registration number', 'ursb') +
+        inp('Years operating', 'bizYears', { type: 'number', attrs: ' min="0" inputmode="numeric"' }) +
+        inp('Sector', 'sector', { ph: 'e.g. Wholesale, transport, farming' }) + inp('Average monthly turnover (UGX)', 'turnover', { ph: '0' }) +
+        upload('bizlic', 'Trading licence') + '<span class="help">The owner\'s or director\'s details are the ones you gave in the earlier steps.</span></div>';
+    } else {
+      h += chipFld('Main source of income', 'incSource');
+      if (f.incSource === 'Salary' || f.incSource === 'Both')
+        h += '<div class="card"><span class="mono">Salary</span>' + inp('Employer name', 'employer') + inp('Job title', 'jobTitle') + inp('Monthly net salary (UGX)', 'salary', { ph: '0' }) + upload('slip', 'Salary slip') + '</div>';
+      if (f.incSource === 'Own business' || f.incSource === 'Both')
+        h += '<div class="card"><span class="mono">Own business</span>' + inp('Type of business', 'bizType', { ph: 'e.g. Retail shop' }) + inp('Monthly income from the business (UGX)', 'bizIncome', { ph: '0' }) + upload('lic', 'Trading licence') + '</div>';
+    }
+    h += inp('Average mobile money received per month (UGX)', 'mmInflow', { ph: '0' }) + upload('stmt', 'Bank or mobile money statement', true);
+    if (S.up.stmt) h += '<div class="note">AI note (demo): we read uploaded statements to give feedback, such as income that doesn\'t match what you entered. It never blocks your application.</div>';
+    h += chipFld('Do you have any loans right now?', 'hasLoans');
+    if (f.hasLoans === 'Yes') h += '<div class="card">' + chipFld('Who is the loan with?', 'lenderType') + inp('Total you repay each month (UGX)', 'loanRepay', { ph: '0' }) + '</div>';
+    return h + '</div>';
+  }
+  function opt(v, l, sel) { return '<option value="' + esc(v) + '"' + (sel ? ' selected' : '') + '>' + esc(l) + '</option>'; }
+  function screen6() {
+    var f = S.f;
+    if (f.track !== 'b2o') {
+      var rows = S.plots.map(function (p, i) {
+        var subs = p.county ? Object.keys(INV[p.county]) : [], pl = p.county && p.sub ? INV[p.county][p.sub] : [];
+        var chosen = pl.filter(function (x) { return x.id === p.plot; })[0];
+        return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mono">Plot ' + (i + 1) + '</span>' +
+          (S.plots.length > 1 ? '<button type="button" class="link-red" data-act="rmplot" data-i="' + i + '">Remove</button>' : '') + '</div>' +
+          '<label class="fld"><span class="lbl">County</span><select class="in" data-act="pl" data-i="' + i + '" data-f="county">' + opt('', 'Select county', !p.county) + Object.keys(INV).map(function (k) { return opt(k, k, p.county === k); }).join('') + '</select></label>' +
+          '<label class="fld"><span class="lbl">Sub-county</span><select class="in" data-act="pl" data-i="' + i + '" data-f="sub">' + opt('', p.county ? 'Select sub-county' : 'Pick a county first', !p.sub) + subs.map(function (k) { return opt(k, k, p.sub === k); }).join('') + '</select></label>' +
+          '<label class="fld"><span class="lbl">Plot</span><select class="in" data-act="pl" data-i="' + i + '" data-f="plot">' + opt('', p.sub ? 'Select plot' : 'Pick a sub-county first', !p.plot) + pl.map(function (x) { return opt(x.id, x.l, p.plot === x.id); }).join('') + '</select></label>' +
+          (chosen ? '<span class="help" style="font-weight:600;color:var(--green)">Cash price UGX ' + fmt(chosen.p) + ' (set by TerraGo)</span>' : '') + '</div>';
+      }).join('');
+      return '<div class="scr"><h1>Choose plots to visit</h1><p class="sub">Pick one or more TerraGo plots. You will see them on a free site visit before you decide.</p>' + rows +
+        '<button type="button" class="ghost" data-act="addplot">+ Add another plot</button>' +
+        '<div class="card"><span class="mono">Site visit</span>' + inp('Preferred date', 'visitDate', { type: 'date' }) + inp('Preferred time', 'visitTime', { type: 'time' }) +
+        '<span class="help">Site visits are free. TerraGo confirms the date and can move it if needed.</span></div>' +
+        '<div class="card"><span class="mono">Preferred plan <span class="opt">(optional)</span></span>' + chips('planTenure') + chips('planFreq') +
+        '<span class="help">No deposit on estate plots. TerraGo sets the instalment for each plot and confirms your plan after the site visit.</span></div></div>';
+    }
+    return '<div class="scr"><h1>The land you found</h1><p class="sub">TerraGo checks the land and the title, buys it in its own name and you pay over 12 to 48 months.</p>' +
+      '<div class="card"><span class="mono">Where is the land?</span>' + inp('District', 'landDistrict') + inp('Sub-county', 'landSub') + inp('Village', 'landVillage') + inp('Plot size', 'plotSize', { opt: true, ph: 'e.g. 50 x 100 ft' }) + '</div>' +
+      '<div class="card"><span class="mono">Price and deposit</span>' + inp('Asking price (UGX)', 'askPrice', { ph: '0' }) + inp('Deposit you can pay now (UGX)', 'deposit', { ph: '0' }) + '<div id="d-b2o" style="display:flex;flex-direction:column;gap:10px">' + b2oMoney() + '</div></div>' +
+      '<div class="card"><span class="mono">Seller <span class="opt">(optional)</span></span>' + inp('Seller name', 'sellerName') + inp('Seller phone', 'sellerPhone', { type: 'tel' }) + '</div>' +
+      '<div class="card"><span class="mono">About the land</span>' + chipFld('Does it have a registered title?', 'qTitle') + chipFld('Are there tenants living on it (kibanja)?', 'qTenants') +
+      chipFld('Is any of it wetland?', 'qWetland') + chipFld('Any caveat, court case or family succession dispute?', 'qDispute') +
+      (risky() ? '<div class="warn">TerraGo may not be able to buy this land. We will flag it for their team to check. You can still apply.</div>' : '') + '</div>' +
+      '<div class="card"><span class="mono">Preferred plan <span class="opt">(optional)</span></span>' + chips('b2oTenure') + chips('b2oFreq') + '</div>' +
+      '<div class="warn">TerraGo charges a 2.5% valuation fee, paid to an independent valuer. It is non-refundable. AfrikCap does not collect any fee.</div>' +
+      inp('Preferred date for TerraGo to view the land', 'b2oVisit', { type: 'date' }) + '</div>';
+  }
+  function screen7() {
+    return '<div class="scr"><h1>Your plans</h1>' + chipFld('What is the land for?', 'purpose') + chipFld('When do you plan to buy?', 'timing') + chipFld('How did you hear about us?', 'heard', true) + '</div>';
+  }
+  function screen8() {
+    return '<div class="scr"><h1>Consents and signature</h1><p class="sub">Nothing is ticked for you. Read each one before you agree.</p>' +
+      '<div class="card"><span class="mono">Existing consents (wording as in the live form)</span>' +
+      ck('c1', 'I agree to AfrikCap processing my data under the Data Protection and Privacy Act.') +
+      ck('c2', 'I agree to a credit reference (CRB) check.') +
+      ck('c3', 'I agree to my data being stored and processed outside Uganda.') +
+      ck('c4', 'The terms and my repayment obligations have been explained to me.') +
+      ck('mk', 'Send me marketing messages <span class="opt">(optional)</span>') + '</div>' +
+      '<div class="card" style="border-color:var(--green)"><span class="mono">New · sharing with TerraGo</span>' +
+      ck('tg', 'I agree that AfrikCap may share my application, ID images, verification results and score with TerraGo Real Estate Limited so it can arrange site visits and offer me land on a payment plan.') + '</div>' +
+      '<div class="sigs"><div class="fld"><span class="lbl">Your signature</span><button type="button" class="sig" data-act="sig" aria-pressed="' + S.sig + '">' + (S.sig ? 'Signed ✓' : 'Tap to sign') + '</button></div>' +
+      (agent() ? '<div class="fld"><span class="lbl">Agent signature (witness)</span><button type="button" class="sig" data-act="wit" aria-pressed="' + S.wit + '">' + (S.wit ? 'Signed ✓' : 'Tap to sign as witness') + '</button></div>' : '') + '</div>' +
+      '<p class="help">AfrikCap is not a lender and does not sell land. Land, prices and payment plans are offered by TerraGo Real Estate Limited, which makes all decisions on the sale.</p></div>';
+  }
+  function screen9() {
+    var f = S.f, r = [], price = num('askPrice'), dep = num('deposit');
+    function add(k, v) { if (v !== '' && v != null) r.push('<div class="row"><span>' + k + '</span><span>' + esc(v) + '</span></div>'); }
+    add('Filled by', agent() ? 'Field agent, on behalf of borrower' : 'Applicant (online)');
+    add('Loan type', f.loanType); add('Product', 'Land financing');
+    add('Land', f.track === 'estate' ? 'TerraGo estate plot' : f.track === 'b2o' ? 'Buy-to-Own' : '');
+    add('Name', f.fullName); add('Mobile', f.phone); add('Email', f.email);
+    add('Date of birth', f.dob ? dmy(f.dob) + ' (age ' + age(f.dob) + ')' : '');
+    add('Gender', f.gender); add('Marital status', f.marital); add('Dependants', f.deps); add('District', f.district);
+    add('NIN', f.nin ? f.nin + (S.nira ? ' · NIRA ' + S.nira : '') : '');
+    add('Mobile money', f.mmNumber ? [f.mmNumber, f.mmNetwork, f.mmOwn ? 'own name: ' + f.mmOwn : ''].filter(Boolean).join(' · ') : '');
+    add('Location', [f.subcounty, f.village].filter(Boolean).join(', '));
+    if (isBiz()) { add('Business', f.bizName); add('Monthly turnover', f.turnover ? 'UGX ' + f.turnover : ''); }
+    else { add('Income source', f.incSource); add('Salary', f.salary ? 'UGX ' + f.salary : ''); add('Business income', f.bizIncome ? 'UGX ' + f.bizIncome : ''); }
+    add('Mobile money in / month', f.mmInflow ? 'UGX ' + f.mmInflow : '');
+    add('Existing loans', f.hasLoans === 'Yes' && f.loanRepay ? 'Yes · UGX ' + f.loanRepay + ' / month' : f.hasLoans);
+    if (f.track === 'estate') {
+      S.plots.forEach(function (p, i) { if (p.plot) { var x = INV[p.county][p.sub].filter(function (y) { return y.id === p.plot; })[0]; add('Plot ' + (i + 1), x.l); } });
+      add('Site visit', f.visitDate ? dmy(f.visitDate) + (f.visitTime ? ' ' + f.visitTime : '') : '');
+      add('Preferred plan', [f.planTenure, f.planFreq].filter(Boolean).join(', '));
+    } else if (f.track === 'b2o') {
+      add('Land location', [f.landVillage, f.landSub, f.landDistrict].filter(Boolean).join(', '));
+      add('Asking price', price ? 'UGX ' + fmt(price) : ''); add('Deposit', dep ? 'UGX ' + fmt(dep) : ''); add('To finance', price ? 'UGX ' + fmt(Math.max(price - dep, 0)) : '');
+      if (risky()) add('Land flag', 'Check title / tenants / wetland / dispute');
+      add('Preferred plan', [f.b2oTenure, f.b2oFreq].filter(Boolean).join(', '));
+      add('Viewing date', dmy(f.b2oVisit));
+    }
+    add('Land is for', f.purpose); add('Buying', f.timing);
+    add('TerraGo consent', S.c.tg ? 'Given' : 'Not given');
+    var gaps = [], keep = S.step; for (var gs = 0; gs <= 8; gs++) { S.step = gs; var mm = missing(); if (mm.length) gaps.push('<b>' + NAMES[gs] + ':</b> ' + esc(mm.join(', '))); } S.step = keep;
+    var gapBox = FREE && gaps.length ? '<div class="warn">Demo mode lets you skip ahead. The live form would ask for these first:<br>' + gaps.join('<br>') + '</div>' : '';
+    return '<div class="scr"><h1>Check your answers</h1><p class="sub">Use the steps on the left to change anything.</p>' + gapBox + (r.length ? '' : '<p class="help">No answers yet.</p>') + '<div class="rv">' + r.join('') + '</div></div>';
+  }
+  function screen10() {
+    var steps = ['AfrikCap checks your details and calls you within [CONTACT TIME].', 'TerraGo calls you to confirm the plots and your site visit.', 'You visit the land with TerraGo\'s team. There\'s no charge for the visit.', 'If you go ahead, TerraGo confirms your payment plan and sale agreement.'];
+    return '<div class="scr" style="padding-top:24px"><div class="done-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B3B2C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>' +
+      '<h1>Application sent</h1><p class="sub">Reference <b style="font-family:\'JetBrains Mono\',monospace">LF-DEMO-0001</b>. We have emailed you a copy.</p>' +
+      '<div class="card steps"><span class="mono">What happens next</span>' + steps.map(function (t, i) { return '<div><span class="mono" style="color:var(--green)">0' + (i + 1) + '</span><span>' + t + '</span></div>'; }).join('') + '</div>' +
+      '<p class="help">AfrikCap is not a lender and does not sell land. Land, prices and payment plans are offered by TerraGo Real Estate Limited.</p>' +
+      '<button type="button" class="ghost" data-act="restart">Start a new demo</button></div>';
+  }
+  var SCREENS = [screen0, screen1, screen2, screen3, screen4, screen5, screen6, screen7, screen8, screen9, screen10];
+
+  // ---------- Validation ----------
+  function missing() {
+    var f = S.f, m = [];
+    function need(k, l) { if (!String(f[k] || '').trim()) m.push(l); }
+    switch (S.step) {
+      case 0: need('loanType', 'who the loan is for'); need('track', 'which land'); break;
+      case 1:
+        need('fullName', 'full name'); need('phone', 'mobile number'); need('email', 'email'); need('dob', 'date of birth');
+        need('gender', 'gender'); need('marital', 'marital status'); need('deps', 'dependants'); need('district', 'district');
+        if (f.dob && age(f.dob) < 18) m.push('applicant must be 18 or older');
+        break;
+      case 2:
+        if (!S.up.front) m.push('ID front photo'); if (!S.up.back) m.push('ID back photo');
+        if (!/^[A-Z0-9]{14}$/.test(f.nin || '')) m.push('a 14-character NIN');
+        break;
+      case 3: need('mmNumber', 'mobile money number'); need('mmNetwork', 'network'); need('mmOwn', 'whose name it is in'); break;
+      case 4: if (!S.gps) m.push('your location'); need('subcounty', 'sub-county'); need('village', 'village'); break;
+      case 5:
+        if (isBiz()) { need('bizName', 'business name'); need('ursb', 'URSB number'); need('bizYears', 'years operating'); need('sector', 'sector'); need('turnover', 'turnover'); if (!S.up.bizlic) m.push('trading licence'); }
+        else {
+          need('incSource', 'income source');
+          if (f.incSource === 'Salary' || f.incSource === 'Both') { need('employer', 'employer'); need('jobTitle', 'job title'); need('salary', 'salary'); if (!S.up.slip) m.push('salary slip'); }
+          if (f.incSource === 'Own business' || f.incSource === 'Both') { need('bizType', 'type of business'); need('bizIncome', 'business income'); if (!S.up.lic) m.push('trading licence'); }
+        }
+        need('mmInflow', 'mobile money received'); need('hasLoans', 'existing loans');
+        if (f.hasLoans === 'Yes') { need('lenderType', 'who the loan is with'); need('loanRepay', 'monthly repayment'); }
+        break;
+      case 6:
+        if (f.track === 'estate') { if (!S.plots.some(function (p) { return p.plot; })) m.push('at least one plot'); need('visitDate', 'visit date'); need('visitTime', 'visit time'); }
+        else { need('landDistrict', 'land district'); need('landSub', 'land sub-county'); need('landVillage', 'land village'); need('askPrice', 'asking price'); need('deposit', 'deposit'); need('b2oVisit', 'viewing date'); }
+        break;
+      case 7: need('purpose', 'what the land is for'); need('timing', 'when you plan to buy'); break;
+      case 8:
+        if (!(S.c.c1 && S.c.c2 && S.c.c3 && S.c.c4)) m.push('the four required consents');
+        if (!S.c.tg) m.push('the TerraGo consent'); if (!S.sig) m.push('your signature');
+        if (agent() && !S.wit) m.push('agent signature');
+        break;
+    }
+    return m;
+  }
+
+  // ---------- Render ----------
+  var bodyEl = document.getElementById('body'), progEl = document.getElementById('prog'), navEl = document.getElementById('nav');
+  var stepsEl = document.getElementById('steps'), sumEl = document.getElementById('sum');
+  function renderSteps() {
+    stepsEl.innerHTML = '<div class="mono" style="padding:0 12px 10px">Your application</div>' + NAMES.map(function (n, i) {
+      var cur = i === S.step, done = !cur && (S.step === 10 || (FREE ? !!S.seen[i] : (i < S.step || i <= S.max))), open = FREE || done;
+      var cls = 'st' + (cur ? ' cur' : open ? ' done' : '');
+      return '<button type="button" class="' + cls + '" data-act="goto" data-i="' + i + '"' + (cur ? ' aria-current="step"' : '') + (open || cur ? '' : ' disabled') + '><i' + (open && !done && !cur ? ' style="background:#fff;border-color:var(--field);color:var(--muted)"' : '') + '>' + (done && !cur ? '✓' : (i + 1)) + '</i>' + n + '</button>';
+    }).join('');
+  }
+  function renderSum() {
+    var f = S.f, r = [];
+    function add(k, v) { if (v) r.push('<div class="row"><span>' + k + '</span><span>' + esc(v) + '</span></div>'); }
+    var head = '', price = num('askPrice'), dep = num('deposit');
+    add('Applicant', f.fullName); add('Loan type', f.loanType);
+    add('Land', f.track === 'estate' ? 'TerraGo estate plot' : f.track === 'b2o' ? 'Buy-to-Own' : '');
+    if (f.track === 'estate') {
+      var chosen = S.plots.filter(function (p) { return p.plot; }).map(function (p) { return INV[p.county][p.sub].filter(function (x) { return x.id === p.plot; })[0]; });
+      if (chosen.length) head = '<span class="mono">Plot price (cash)</span><div class="big">UGX ' + fmt(chosen[0].p) + '</div><span class="help">' + esc(chosen.map(function (x) { return x.l; }).join(' · ')) + '</span>';
+      add('Site visit', f.visitDate ? dmy(f.visitDate) + (f.visitTime ? ' ' + f.visitTime : '') : '');
+      add('Preferred plan', [f.planTenure, f.planFreq].filter(Boolean).join(', '));
+      if (chosen.length) add('Deposit', 'None (estate plot)');
+    } else if (f.track === 'b2o') {
+      if (price) head = '<span class="mono">Amount to finance</span><div class="big">UGX ' + fmt(Math.max(price - dep, 0)) + '</div><span class="help">Price UGX ' + fmt(price) + ' · deposit UGX ' + fmt(dep) + (price && dep < price * 0.2 ? ' · below 20%' : '') + '</span>';
+      add('Valuation fee (2.5%)', price ? 'UGX ' + fmt(Math.round(price * 0.025)) : '');
+      add('Land flag', risky() ? 'Needs TerraGo check' : '');
+      add('Viewing date', dmy(f.b2oVisit));
+      add('Preferred plan', [f.b2oTenure, f.b2oFreq].filter(Boolean).join(', '));
+    }
+    var C8 = [
+      ['Name, phone, email', f.fullName && f.phone && f.email],
+      ['National ID images', S.up.front && S.up.back],
+      ['NIN verification', S.nira === 'Pending' || S.nira === 'Verified'],
+      ['Mobile money number', f.mmNumber && f.mmOwn],
+      ['GPS location', S.gps],
+      ['Score, band and reasons', S.step === 10],
+      ['Income and debts', f.mmInflow && f.hasLoans],
+      ['District, age, gender, marital status, dependants', f.district && f.dob && f.gender && f.marital && f.deps]
+    ];
+    var got = C8.filter(function (x) { return x[1]; }).length;
+    sumEl.innerHTML = '<div class="sbox">' + (head ? head + '<div style="height:8px"></div>' : '<span class="mono">Summary</span><p class="help" style="margin:6px 0 4px">Your choices appear here as you fill the form.</p>') + r.join('') + '</div>' +
+      '<div class="sbox"><span class="mono">What TerraGo receives · ' + got + ' of 8</span><div style="height:6px"></div>' +
+      C8.map(function (x, i) { return '<div class="row"><span>' + (i + 1) + '. ' + x[0] + '</span><span style="color:' + (x[1] ? 'var(--green)' : '#8FA396') + '">' + (x[1] ? '✓' : (i === 5 ? 'on submit' : '○')) + '</span></div>'; }).join('') +
+      '<p class="help" style="margin-top:8px">Clause 8 of the AfrikCap–TerraGo agreement. A missing non-critical item never blocks a lead.</p></div>';
+  }
+  function render(scrollTop) {
+    var st = S.step;
+    S.seen[st] = true;
+    renderSteps(); renderSum();
+    document.querySelectorAll('[data-act=mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === S.mode)); });
+    progEl.style.display = st < 10 ? '' : 'none';
+    progEl.innerHTML = st < 10 ? '<div class="mono">Step ' + (st + 1) + ' of 10 · ' + NAMES[st] + '</div><div class="bar"><i style="width:' + ((st + 1) * 10) + '%"></i></div>' : '';
+    bodyEl.innerHTML = SCREENS[st]();
+    navEl.style.display = st < 10 ? '' : 'none';
+    navEl.innerHTML = st < 10 ? (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') +
+      '<div class="navb">' + (st > 0 ? '<button type="button" class="btn back" data-act="back">Back</button>' : '') +
+      '<button type="button" class="btn next" data-act="next">' + (st === 9 ? 'Submit application' : 'Continue') + '</button></div>' : '';
+    if (scrollTop) window.scrollTo(0, 0);
+  }
+
+  function demoFill() {
+    var d = new Date(); d.setDate(d.getDate() + 3); var iso = d.toISOString().slice(0, 10), f = S.f;
+    Object.assign(f, {
+      loanType: f.loanType || 'Individual', track: f.track || 'estate',
+      fullName: 'Nakato Sarah Namuli', phone: '0772 000 111', email: 'sarah.demo@example.com', dob: '1990-04-12',
+      gender: 'Female', marital: 'Married', deps: '3', district: 'Wakiso', nin: 'CF900412345ABC',
+      mmNumber: '0772 000 111', mmNetwork: 'MTN', mmOwn: 'Yes', subcounty: 'Nansana', village: 'Nabweru',
+      incSource: 'Own business', bizType: 'Retail shop', bizIncome: '1,800,000',
+      bizName: 'Namuli General Stores', ursb: '80020000000000', bizYears: '5', sector: 'Retail', turnover: '6,500,000',
+      mmInflow: '2,400,000', hasLoans: 'No', visitDate: iso, visitTime: '10:00', planTenure: '24 months', planFreq: 'Weekly',
+      landDistrict: 'Mukono', landSub: 'Goma', landVillage: 'Seeta', askPrice: '25,000,000', deposit: '6,000,000', plotSize: '50 x 100 ft',
+      qTitle: 'Yes', qTenants: 'No', qWetland: 'No', qDispute: 'No', b2oTenure: '36 months', b2oFreq: 'Monthly', b2oVisit: iso,
+      purpose: 'Home', timing: '1–3 months', heard: 'WhatsApp'
+    });
+    S.plots = [{ county: 'Luwero', sub: 'Zirobwe', plot: 'U14' }];
+    S.up = { front: true, back: true, slip: true, lic: true, bizlic: true, stmt: true };
+    S.gps = '0.3926° N, 32.5260° E (demo)'; S.nira = 'Pending';
+    S.c = { c1: true, c2: true, c3: true, c4: true, tg: true, mk: false }; S.sig = true; S.wit = true; S.err = '';
+    render(false);
+  }
+
+  // ---------- Events ----------
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT') return;
+    var a = b.dataset.act, k = b.dataset.k, v = b.dataset.v;
+    if (a === 'chip') { S.f[k] = S.f[k] === v ? '' : v; S.err = ''; render(false); }
+    else if (a === 'track') { S.f.track = v; S.err = ''; render(false); }
+    else if (a === 'up') { S.up[k] = !S.up[k]; S.err = ''; render(false); }
+    else if (a === 'nira') { S.nira = /^[A-Z0-9]{14}$/.test(S.f.nin || '') ? 'Pending' : 'Enter a 14-character NIN first'; render(false); }
+    else if (a === 'gps') { S.gps = '0.3926° N, 32.5260° E (demo)'; S.err = ''; render(false); }
+    else if (a === 'addplot') { S.plots.push({ county: '', sub: '', plot: '' }); render(false); }
+    else if (a === 'rmplot') { S.plots.splice(Number(b.dataset.i), 1); render(false); }
+    else if (a === 'sig') { S.sig = !S.sig; S.err = ''; render(false); }
+    else if (a === 'wit') { S.wit = !S.wit; S.err = ''; render(false); }
+    else if (a === 'mode') { S.mode = v; render(false); }
+    else if (a === 'demo') { demoFill(); }
+    else if (a === 'restart') { var mode = S.mode; S = blank(); S.mode = mode; render(true); }
+    else if (a === 'goto') { var gi = Number(b.dataset.i); if (FREE || (S.step < 10 && gi <= S.max)) { S.step = gi; S.err = ''; render(true); } }
+    else if (a === 'back') { S.step = Math.max(S.step - 1, 0); S.err = ''; render(true); }
+    else if (a === 'next') {
+      var m = FREE ? [] : missing();
+      if (m.length) { S.err = 'Please add: ' + m.join(', ') + '.'; render(false); return; }
+      S.step++; S.max = Math.max(S.max, S.step); S.err = '';
+      if (S.step === 3 && !S.f.mmNumber) S.f.mmNumber = S.f.phone;
+      render(true);
+    }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target, k = t.dataset && t.dataset.k; if (!k || t.dataset.act) return;
+    var val = t.value;
+    if (MONEY.indexOf(k) >= 0) { var d = val.replace(/\D/g, ''); val = d ? Number(d).toLocaleString('en-US') : ''; t.value = val; }
+    else if (k === 'nin') { val = val.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14); t.value = val; }
+    S.f[k] = val;
+    if (S.err) { S.err = ''; var er = navEl.querySelector('.err'); if (er) er.remove(); }
+    renderSum();
+    if (k === 'dob') { var el = document.getElementById('d-age'); if (el) el.textContent = ageText(); }
+    if (k === 'askPrice' || k === 'deposit') { var bx = document.getElementById('d-b2o'); if (bx) bx.innerHTML = b2oMoney(); }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target, a = t.dataset && t.dataset.act;
+    if (a === 'ck') { S.c[t.dataset.k] = t.checked; renderSum(); if (S.err) { S.err = ''; var er = navEl.querySelector('.err'); if (er) er.remove(); } }
+    else if (a === 'pl') {
+      var p = S.plots[Number(t.dataset.i)], fld = t.dataset.f;
+      p[fld] = t.value;
+      if (fld === 'county') { p.sub = ''; p.plot = ''; } else if (fld === 'sub') { p.plot = ''; }
+      S.err = ''; render(false);
+    }
+  });
+
+  render(true);
+})();
+</script>
+</body>
+</html>
